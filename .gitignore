@@ -1,0 +1,29 @@
+# --- Raw-data guard -------------------------------------------------------
+# KNHANES raw files must never enter this repository. Keep them in
+# C:\Users\user\fitgraph-research-data\ (outside this repo).
+*.sas7bdat
+*.sav
+*.xpt
+*.dta
+*.zip
+data/
+raw/
+*.csv
+!tests/fixtures/*.csv
+
+# Analysis outputs are reviewed by the researcher before anything is shared.
+results/*
+!results/.gitkeep
+
+__pycache__/
+*.pyc
+.venv/
+
+# Notion log drafts contain KNHANES aggregate results; kept local until the release conditions are confirmed.
+notion_log_*.md
+
+# Local-only reports with KNHANES-derived numbers.
+reports/
+
+# Local-only working tables derived from KNHANES code books (not redistributed).
+local/

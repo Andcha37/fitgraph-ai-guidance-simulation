@@ -1,0 +1,444 @@
+{
+  "_source": "Checked 2026-11-29 against two sources: the 국민건강영양조사 누리집 변수설명 page (https://knhanes.kdca.go.kr/knhanes/dataAnlsGd/varExpln.do) and the 제9기(2022-2024) 원시자료 이용지침서 (researcher's printed copy). Guide pages are cited as 'p.N' using its printed page numbers.",
+  "_status": "Resolved from the guide: weights (표 6-1, 6-2, p.26-28), pooling rule (§2-1, §5, p.30, p.38), BIA age coverage (§4-9, p.14), anthropometry codes (§3-3, p.179). One item is INFERRED and needs confirmation from KDCA: the BIA weight for 2023 and 2024.",
+  "files": {
+    "2022": "HN22_ALL",
+    "2023": "HN23_ALL",
+    "2024": "HN24_ALL"
+  },
+  "design": {
+    "id": "ID",
+    "year": "year",
+    "strata": "kstrata",
+    "psu": "psu"
+  },
+  "population_filter": {
+    "age_var": "age",
+    "age_min": 18,
+    "age_max": 64,
+    "sex_var": "sex",
+    "sex_valid": [
+      1,
+      2
+    ],
+    "rt_var": "BE5_1",
+    "rt_valid": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "rt_codes": {
+      "1": "전혀 하지 않음",
+      "2": "1일",
+      "3": "2일",
+      "4": "3일",
+      "5": "4일",
+      "6": "5일이상",
+      "8": "비해당(소아)",
+      "9": "모름, 무응답"
+    },
+    "_note": "BE5_1 code 6 = '5일 이상' (5–7 days). Keep it as a category; never recode it to exactly 5."
+  },
+  "weights": {
+    "survey_exam": "wt_itvex",
+    "survey_exam_nutrition": "wt_tot",
+    "bia": "wt_bia",
+    "bia_nutrition": "wt_biant",
+    "_note": "Guide 표 6-1 and 6-2 (p.26-28): in 제9기, wt_itvex covers survey and exam variables and wt_tot covers survey, exam and nutrition together. 체성분 has its own weights (wt_bia, wt_biant) only in 2022. Footnote 3 explains why: in 2022 only some survey districts did the test. For 2023 and 2024 the BIA row shows '-', which suggests 체성분 falls under the exam base weight (wt_itvex). That reading is INFERRED; confirm it with KDCA before publishing BIA estimates for 2023 or 2024."
+  },
+  "pooling": {
+    "enabled": true,
+    "method": "psu_ratio",
+    "years": [
+      "2022",
+      "2023",
+      "2024"
+    ],
+    "domains": [
+      "anthropometry",
+      "resistance_training",
+      "nutrition"
+    ],
+    "_note": "Guide §2-1 (p.30) and §5 (p.38): to pool years within one 기수, multiply each year's weight by that year's share of survey districts (조사구수 비율), e.g. wt_pool = wt_itvex * 192/384. The script counts distinct psu per year from the data and reports those counts. Use kstrata and psu as the design variables. Body composition and sleep are NOT pooled: body composition has different weights and age coverage per year, and sleep uses different questions per year."
+  },
+  "domains": {
+    "anthropometry": {
+      "weight": "survey_exam",
+      "vars": {
+        "HE_ht": {
+          "label": "신장",
+          "unit": "cm",
+          "special_missing": []
+        },
+        "HE_wt": {
+          "label": "체중",
+          "unit": "kg",
+          "special_missing": []
+        },
+        "HE_wc": {
+          "label": "허리둘레",
+          "unit": "cm",
+          "special_missing": []
+        }
+      },
+      "_note": "Guide §3-3 (p.179): HE_ht, HE_wt and HE_wc are continuous measurements (□□□.□) with no special-missing codes; a missing value is blank. HE_wt is corrected for exam-gown weight (footnote 1)."
+    },
+    "body_composition": {
+      "weight": "bia",
+      "weight_by_year": {
+        "2022": "wt_bia",
+        "2023": "wt_itvex",
+        "2024": "wt_itvex"
+      },
+      "_weight_note": "2023 and 2024 use wt_itvex, which is INFERRED from 표 6-1 (see weights._note). Confirm with KDCA.",
+      "participation_var": "BIA_ex",
+      "participation_measured": 1,
+      "vars": {
+        "BIA_FFM": {
+          "label": "총 제지방량(머리 포함)",
+          "unit": "kg",
+          "special_missing": []
+        },
+        "BIA_BFM": {
+          "label": "체지방량(머리 포함)",
+          "unit": "kg",
+          "special_missing": []
+        },
+        "BIA_PBF": {
+          "label": "체지방률(머리 포함)",
+          "unit": "%",
+          "special_missing": []
+        },
+        "BIA_LRA": {
+          "label": "오른팔 근육량",
+          "unit": "kg",
+          "special_missing": []
+        },
+        "BIA_LLA": {
+          "label": "왼팔 근육량",
+          "unit": "kg",
+          "special_missing": []
+        },
+        "BIA_LRL": {
+          "label": "오른다리 근육량",
+          "unit": "kg",
+          "special_missing": []
+        },
+        "BIA_LLL": {
+          "label": "왼다리 근육량",
+          "unit": "kg",
+          "special_missing": []
+        }
+      },
+      "derived": {
+        "BIA_ALM": {
+          "label": "사지 제지방량 합 (BIA_LRA+BIA_LLA+BIA_LRL+BIA_LLL)",
+          "unit": "kg",
+          "sum_of": [
+            "BIA_LRA",
+            "BIA_LLA",
+            "BIA_LRL",
+            "BIA_LLL"
+          ],
+          "_note": "Appendicular lean mass. NOT whole-body skeletal muscle mass."
+        }
+      },
+      "age_coverage": {
+        "2022": [
+          10,
+          200
+        ],
+        "2023": [
+          10,
+          200
+        ],
+        "2024": [
+          40,
+          200
+        ]
+      },
+      "_note": "Confirmed in guide §4-9 (p.14): InBody 970 measured ages 10+ in 2022–2023 and 40+ in 2024, and excluded pregnant people and people with implanted pacemakers or defibrillators. For ages 18–39, BIA in 2024 is structurally missing, not nonresponse. Values are segmental lean (excluding bone mineral) and fat; the limb sum is appendicular lean (§3-8, p.193)."
+    },
+    "resistance_training": {
+      "weight": "survey_exam",
+      "categorical": {
+        "BE5_1": {
+          "label": "1주일간 근력운동 일수",
+          "codes": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "special_missing": [
+            8,
+            9
+          ]
+        }
+      }
+    },
+    "sleep": {
+      "weight": "survey_exam",
+      "by_year": {
+        "2022": {
+          "BP16_1": {
+            "label": "주중 하루 평균 수면시간",
+            "unit": "h",
+            "special_missing": [
+              88,
+              99
+            ]
+          },
+          "BP16_2": {
+            "label": "주말 하루 평균 수면시간",
+            "unit": "h",
+            "special_missing": [
+              88,
+              99
+            ]
+          }
+        },
+        "2023": {
+          "BP16_1": {
+            "label": "주중 하루 평균 수면시간",
+            "unit": "h",
+            "special_missing": [
+              88,
+              99
+            ]
+          },
+          "BP16_2": {
+            "label": "주말 하루 평균 수면시간",
+            "unit": "h",
+            "special_missing": [
+              88,
+              99
+            ]
+          }
+        },
+        "2024": {
+          "BP16_11": {
+            "label": "주중 취침 시",
+            "unit": "h",
+            "special_missing": [
+              88,
+              99
+            ],
+            "clock": true
+          },
+          "BP16_12": {
+            "label": "주중 취침 분",
+            "unit": "min",
+            "special_missing": [
+              88,
+              99
+            ],
+            "clock": true
+          },
+          "BP16_13": {
+            "label": "주중 기상 시",
+            "unit": "h",
+            "special_missing": [
+              88,
+              99
+            ],
+            "clock": true
+          },
+          "BP16_14": {
+            "label": "주중 기상 분",
+            "unit": "min",
+            "special_missing": [
+              88,
+              99
+            ],
+            "clock": true
+          },
+          "BP16_21": {
+            "label": "주말 취침 시",
+            "unit": "h",
+            "special_missing": [
+              88,
+              99
+            ],
+            "clock": true
+          },
+          "BP16_22": {
+            "label": "주말 취침 분",
+            "unit": "min",
+            "special_missing": [
+              88,
+              99
+            ],
+            "clock": true
+          },
+          "BP16_23": {
+            "label": "주말 기상 시",
+            "unit": "h",
+            "special_missing": [
+              88,
+              99
+            ],
+            "clock": true
+          },
+          "BP16_24": {
+            "label": "주말 기상 분",
+            "unit": "min",
+            "special_missing": [
+              88,
+              99
+            ],
+            "clock": true
+          }
+        }
+      },
+      "_note": "Codebook: BP16_1/BP16_2 (self-reported average hours) exist only in 2022–2023; 2024 has bed and wake clock times (BP16_11–24). 2024 duration is derived as (wake - bed) mod 24 (time in bed, not measured sleep), so it is not directly comparable with 2022–2023 self-reported hours. Raw clock components aren't summarized because they wrap at midnight. Bedtimes are reported as hours after 18:00. Hour value 24 is treated as 00 (mod 24).",
+      "derived_by_year": {
+        "2022": {
+          "SLP_WEEK": {
+            "kind": "weekly_mean",
+            "parts": [
+              "BP16_1",
+              "BP16_2"
+            ],
+            "label": "주간 평균 수면시간 (5*주중+2*주말)/7",
+            "unit": "h"
+          }
+        },
+        "2023": {
+          "SLP_WEEK": {
+            "kind": "weekly_mean",
+            "parts": [
+              "BP16_1",
+              "BP16_2"
+            ],
+            "label": "주간 평균 수면시간 (5*주중+2*주말)/7",
+            "unit": "h"
+          }
+        },
+        "2024": {
+          "SLP_WD": {
+            "kind": "sleep_duration",
+            "bed_h": "BP16_11",
+            "bed_m": "BP16_12",
+            "wake_h": "BP16_13",
+            "wake_m": "BP16_14",
+            "label": "주중 수면시간 (기상-취침, 자정 보정)",
+            "unit": "h"
+          },
+          "SLP_WE": {
+            "kind": "sleep_duration",
+            "bed_h": "BP16_21",
+            "bed_m": "BP16_22",
+            "wake_h": "BP16_23",
+            "wake_m": "BP16_24",
+            "label": "주말 수면시간 (기상-취침, 자정 보정)",
+            "unit": "h"
+          },
+          "SLP_WEEK": {
+            "kind": "weekly_mean",
+            "parts": [
+              "SLP_WD",
+              "SLP_WE"
+            ],
+            "label": "주간 평균 수면시간 (5*주중+2*주말)/7",
+            "unit": "h"
+          },
+          "BED_WD": {
+            "kind": "clock_shift",
+            "h": "BP16_11",
+            "m": "BP16_12",
+            "origin": 18,
+            "label": "주중 취침시각 (18시 이후 경과 시간)",
+            "unit": "h after 18:00"
+          },
+          "WAKE_WD": {
+            "kind": "clock_shift",
+            "h": "BP16_13",
+            "m": "BP16_14",
+            "origin": 0,
+            "label": "주중 기상시각",
+            "unit": "h after 00:00"
+          },
+          "BED_WE": {
+            "kind": "clock_shift",
+            "h": "BP16_21",
+            "m": "BP16_22",
+            "origin": 18,
+            "label": "주말 취침시각 (18시 이후 경과 시간)",
+            "unit": "h after 18:00"
+          },
+          "WAKE_WE": {
+            "kind": "clock_shift",
+            "h": "BP16_23",
+            "m": "BP16_24",
+            "origin": 0,
+            "label": "주말 기상시각",
+            "unit": "h after 00:00"
+          }
+        }
+      }
+    },
+    "nutrition": {
+      "weight": "survey_exam_nutrition",
+      "vars": {
+        "N_EN": {
+          "label": "1일 에너지 섭취량",
+          "unit": "kcal",
+          "special_missing": []
+        },
+        "N_PROT": {
+          "label": "1일 단백질 섭취량",
+          "unit": "g",
+          "special_missing": []
+        },
+        "N_CHO": {
+          "label": "1일 탄수화물 섭취량",
+          "unit": "g",
+          "special_missing": []
+        },
+        "N_FAT": {
+          "label": "1일 지방 섭취량",
+          "unit": "g",
+          "special_missing": []
+        }
+      },
+      "_note": "24-hour recall of a single day. Not a person's usual intake: never treat these as individual long-term means."
+    }
+  },
+  "disclosure": {
+    "min_cell_unweighted": 30,
+    "quantiles": [
+      0.05,
+      0.25,
+      0.5,
+      0.75,
+      0.95
+    ],
+    "_note": "Cells with fewer than min_cell unweighted respondents are suppressed. Min/max and row-level values are never output."
+  },
+  "strata": {
+    "age_bands": [
+      [
+        18,
+        29
+      ],
+      [
+        30,
+        39
+      ],
+      [
+        40,
+        49
+      ],
+      [
+        50,
+        64
+      ]
+    ],
+    "_note": "Stratified summaries by sex and by sex x age band. Cells under min_cell are suppressed. Correlations are reported at the sex level only."
+  }
+}
